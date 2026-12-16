@@ -92,7 +92,7 @@ static class DemoGif
             raw.Add(new Pt { T = t, X = x, Y = y });
 
             // o sistema propoe sempre a posicao absoluta do dedo; se o filtro
-            // bloqueia, o cursor fica onde estava e o proximo alvo continua absoluto
+            // blocks, the cursor stays put and the next target is still absolute
             bool pass = core.OnMouseMove(t, x, y);
             if (pass) { fltX = x; fltY = y; }
             else { fltBlocks++; blockTimes.Add(t); if (fltBlocksAt < 0 && fltBlocks > 0) fltBlocksAt = fltBlocks; }
@@ -213,7 +213,7 @@ static class DemoGif
     }
 
     // ---- GIF encoding (GDI+ multiframe) + NETSCAPE loop extension ----
-    // FrameDelay nao existe em Encoder: e acessado pelo GUID da propriedade do GDI+.
+    // FrameDelay does not exist on Encoder: it is accessed via the GDI+ property GUID.
     static readonly Encoder FrameDelayEnc = new Encoder(new Guid("6aedbd6d-3fb5-418a-83a6-7f45229dc872"));
 
     static void SaveGif(List<Bitmap> frames, int delayCs, string path)
