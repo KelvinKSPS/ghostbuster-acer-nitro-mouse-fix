@@ -5,9 +5,8 @@ using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 using System.IO;
 
-// Desenha o icone da bandeja em codigo (sem asset externo) e monta um .ico
-// multi-tamanho. Fantasma = "phantom touches"; badge verde = bloqueando,
-// ambar = observacao.
+// Draws the tray icon in code (no external asset) and assembles a multi-size
+// .ico. Ghost = "phantom touches"; green badge = blocking, amber = observe.
 public static class IconFactory
 {
     static readonly int[] Sizes = { 16, 20, 24, 32, 48 };
@@ -34,7 +33,7 @@ public static class IconFactory
             g.PixelOffsetMode = PixelOffsetMode.HighQuality;
             g.Clear(Color.Transparent);
 
-            // fundo: quadrado arredondado com gradiente
+            // background: rounded square with a gradient
             using (var bg = Round(0.02f * s, 0.02f * s, s - 0.04f * s, s - 0.04f * s, 0.24f * s))
             using (var brush = new LinearGradientBrush(
                 new PointF(0, 0), new PointF(0, s),
@@ -45,7 +44,7 @@ public static class IconFactory
                     g.DrawPath(pen, bg);
             }
 
-            // fantasma: cupula + lados retos + barra ondulada
+            // ghost: dome + straight sides + wavy bottom
             float cx = 0.5f * s, rb = 0.195f * s, top = 0.235f * s, bottom = 0.720f * s;
             float x0 = cx - rb, x1 = cx + rb, hump = 0.115f * s;
             using (var path = new GraphicsPath())
@@ -71,7 +70,7 @@ public static class IconFactory
                     g.FillPath(fill, path);
             }
 
-            // olhos (em 16 px, retangulos de 1 px ficam mais nitidos)
+            // eyes (at 16 px, 1 px rectangles stay sharper)
             using (var eye = new SolidBrush(Color.FromArgb(255, 23, 34, 54)))
             {
                 if (s >= 20)
@@ -88,7 +87,7 @@ public static class IconFactory
                 }
             }
 
-            // badge de estado
+            // status badge
             Color dot = active ? Color.FromArgb(255, 34, 197, 94) : Color.FromArgb(255, 245, 158, 11);
             float r = 0.135f * s, dx = 0.790f * s, dy = 0.790f * s;
             using (var ring = new SolidBrush(Color.FromArgb(255, 13, 20, 33)))
@@ -139,7 +138,7 @@ public static class IconFactory
         }
     }
 
-    // Imagem no formato DIB (BITMAPINFOHEADER + pixels BGRA + mascara AND)
+    // Image in DIB format (BITMAPINFOHEADER + BGRA pixels + AND mask)
     static byte[] Dib(Bitmap bmp)
     {
         int w = bmp.Width, h = bmp.Height;
@@ -166,7 +165,7 @@ public static class IconFactory
         }
         finally { bmp.UnlockBits(bd); }
 
-        // mascara: 0 = opaco (o canal alfa ja cuida da transparencia)
+        // mask: 0 = opaque (the alpha channel already handles transparency)
         bw.Write(new byte[maskStride * h]);
         bw.Flush();
         return data;

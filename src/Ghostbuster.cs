@@ -12,12 +12,12 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Windows.Forms;
 
-// Ghostbuster: casulo Win32 em volta do FilterCore.
-// Modo observacao mede o que SERIA bloqueado, sem bloquear nada.
+// Ghostbuster: Win32 shell around FilterCore.
+// Observe mode measures what WOULD be blocked without blocking anything.
 static class Ghostbuster
 {
     const string TITLE = "Ghostbuster";
-    // portavel: se o exe esta em <raiz>\bin\, a raiz e a pasta de cima
+    // portable: if the exe is in <root>\bin\, the root is the folder above
     static readonly string BaseDir = ResolveBaseDir();
     static readonly string LogPath = Path.Combine(BaseDir, "ghostbuster.log");
     static readonly string StatusPath = Path.Combine(BaseDir, "status.json");
@@ -35,30 +35,30 @@ static class Ghostbuster
         catch { return @"C:\Tools\Ghostbuster"; }
     }
 
-    // ---------------- estado ----------------
+    // ---------------- state ----------------
     static FilterCore core;
-    static bool active;              // false = observacao
+    static bool active;              // false = observe
     static bool cfgModeActive = true;
     static bool running = true;
     static long qpcFreq, qpcStart;
     static IntPtr hwnd, hook;
-    static LowLevelMouseProc hookProc;   // enraizado: o hook nativo nao segura a referencia do delegate
+    static LowLevelMouseProc hookProc;   // rooted: the native hook does not keep the delegate reference alive
     static NotifyIcon tray;
     static ToolStripMenuItem miMode;
     static Icon trayActive, trayObserve, trayCurrent;
-    static IntPtr ppData;            // preparsed data do PTP
-    static int ptpRetry;             // tentativas de abrir o PTP quando iniciou sem ele
+    static IntPtr ppData;            // PTP preparsed data
+    static int ptpRetry;             // attempts to open the PTP when it started without it
     static byte[] repBuf = new byte[12];
 
     static double Now() { return (Stopwatch.GetTimestamp() - qpcStart) * 1000.0 / qpcFreq; }
 
-    // ---------------- log assincrono ----------------
+    // ---------------- async log ----------------
     struct Dec { public double t; public int reason, x, y; public double d, dt; public string text; }
     const int LCAP = 4096;
     static readonly Dec[] lring = new Dec[LCAP];
     static long lw, lr;
     static readonly ManualResetEventSlim lsignal = new ManualResetEventSlim(false);
-    static volatile bool writerOwnsLog;   // so a thread Writer escreve no arquivo
+    static volatile bool writerOwnsLog;   // only the Writer thread writes to the file
 
     static void LogDecision(double t, int reason, int x, int y, double d, double dt)
     {
@@ -69,8 +69,8 @@ static class Ghostbuster
         lsignal.Set();
     }
 
-    // Linhas de texto (config, modo, avisos) entram na MESMA fila do log para que
-    // exista um unico escritor do arquivo. Dois handles em append se sobrescrevem.
+    // Text lines (config, mode, warnings) go into the SAME log queue so there is
+    // a single file writer. Two handles in append mode overwrite each other.
     static void LogText(string s)
     {
         long i = Interlocked.Increment(ref lw) - 1;
@@ -234,11 +234,11 @@ static class Ghostbuster
     static extern bool SetupDiGetDeviceInterfaceDetailW(IntPtr s, ref SP_DID x, IntPtr b, uint bs, out uint req, IntPtr d);
     [DllImport("setupapi.dll")] static extern bool SetupDiDestroyDeviceInfoList(IntPtr s);
 
-    static int hidMaxX, hidMaxY;   // maximo logico do sensor, lido do HID (0 = desconhecido)
-    static int hidLogX, hidLogY;   // maximo logico original, apenas para o log
+    static int hidMaxX, hidMaxY;   // sensor logical max read from HID (0 = unknown)
+    static int hidLogX, hidLogY;   // original logical max, kept for logging
 
-    // Encontra a colecao PTP (HID digitizer / touch pad) de QUALQUER touchpad,
-    // nao de um caminho fixo, e le o maximo logico X/Y do descritor.
+    // Finds the PTP collection (HID digitizer / touch pad) of ANY touchpad,
+    // not of a fixed device path, and reads the X/Y logical max from the descriptor.
     static IntPtr OpenPtpForDecode()
     {
         Guid hid = new Guid("4d1e55b2-f16f-11cf-88cb-001111000030");
@@ -276,7 +276,7 @@ static class Ghostbuster
         return IntPtr.Zero;
     }
 
-    // Maximo logico de X/Y direto do preparsed data: funciona em qualquer touchpad.
+    // X/Y logical max straight from the preparsed data: works on any touchpad.
     static void ReadSensorRange(IntPtr pp, HIDP_CAPS caps)
     {
         try
@@ -301,7 +301,7 @@ static class Ghostbuster
         catch { }
     }
 
-    // ---------------- nucleo ----------------
+    // ---------------- core ----------------
     static int ReadUsage(ushort page, ushort usage)
     {
         uint v;
@@ -361,7 +361,7 @@ static class Ghostbuster
         }
         catch (Exception ex)
         {
-            // nunca deixar excecao escapar para o callback nativo: derruba o processo
+            // never let an exception escape into the native callback: it kills the process
             LogLine("hook: " + ex.GetType().Name + " " + ex.Message);
         }
         return CallNextHookEx(hook, nCode, wParam, lParam);
@@ -370,7 +370,7 @@ static class Ghostbuster
     static IntPtr rawBuf;
     static WndProcDel wndProc;
     static AutoResetEvent timerEvent;
-    static WaitOrTimerCallback timerProc;   // enraizado pelo mesmo motivo do hook
+    static WaitOrTimerCallback timerProc;   // rooted for the same reason as the hook
     static int dumpLeft;
     static StreamWriter dumpW;
     static readonly string DumpPath = Path.Combine(BaseDir, "ghostbuster-dump.txt");
@@ -507,7 +507,7 @@ static class Ghostbuster
             c.BlockClicksDuringAnomaly = Bool(txt, "blockClicksDuringAnomaly", true);
             c.ClickBlockMs = Num(txt, "clickBlockMs", c.ClickBlockMs);
             c.ScreenMarginPx = (int)Num(txt, "screenMarginPx", c.ScreenMarginPx);
-            // 0 = automatico: usa o maximo logico lido do HID
+            // 0 = automatic: use the logical max read from HID
             int sx = (int)Num(txt, "sensorMaxX", 0);
             int sy = (int)Num(txt, "sensorMaxY", 0);
             c.SensorMaxX = sx > 0 ? sx : (hidMaxX > 0 ? hidMaxX : c.SensorMaxX);
@@ -530,7 +530,7 @@ static class Ghostbuster
 
     static void LogLine(string s)
     {
-        // enquanto o Writer esta ativo, ele e o unico dono do arquivo
+        // while the Writer is active, it is the only owner of the file
         if (writerOwnsLog) { LogText(s); return; }
         try
         {
@@ -541,7 +541,7 @@ static class Ghostbuster
         catch { }
     }
 
-    // ---------------- bandeja / status ----------------
+    // ---------------- tray / status ----------------
     static void WriteStatus()
     {
         try
@@ -633,9 +633,9 @@ static class Ghostbuster
     [DllImport("user32.dll")] static extern bool SetProcessDpiAwarenessContext(IntPtr ctx);
     [DllImport("user32.dll")] static extern int GetSystemMetrics(int i);
 
-    // Limites em px/ms foram calibrados em 1920x1080. Em resolucoes maiores o
-    // mesmo gesto percorre mais pixels, entao os limites de PIXEL escalam pela
-    // diagonal da tela (tempo em ms nao escala). Em 1920x1080 o fator e 1.0.
+    // Pixel limits were calibrated at 1920x1080. On larger resolutions the same
+    // gesture covers more pixels, so PIXEL limits scale with the screen diagonal
+    // (time windows in ms do not scale). At 1920x1080 the factor is 1.0.
     static double screenScale = 1.0, appliedScale = 1.0;
     static bool scaleToScreen = true;
     static double baseVel, baseJump, baseMinDrop;
@@ -643,7 +643,7 @@ static class Ghostbuster
 
     static void UpdateScreenBounds()
     {
-        // coords do hook sao em pixels fisicos; com DPI awareness os metrics batem
+        // hook coords are physical pixels; with DPI awareness the metrics match
         int l = GetSystemMetrics(76), t = GetSystemMetrics(77), w = GetSystemMetrics(78), h = GetSystemMetrics(79);
         if (w <= 0 || h <= 0) return;
         if (l != core.Cfg.ScreenL || t != core.Cfg.ScreenT || l + w != core.Cfg.ScreenR || t + h != core.Cfg.ScreenB)
@@ -660,7 +660,7 @@ static class Ghostbuster
         core.Cfg.ScreenMarginPx = (int)Math.Round(baseMargin * appliedScale);
     }
 
-    // Gera PNGs (varios tamanhos) e .ico dos dois estados, para revisao visual.
+    // Generates PNGs (several sizes) and .ico for both states, for visual review.
     static void IconTest(string dir)
     {
         Directory.CreateDirectory(dir);
@@ -674,14 +674,14 @@ static class Ghostbuster
             }
             File.WriteAllBytes(Path.Combine(dir, "icon-" + tag + ".ico"), IconFactory.BuildIco(st));
         }
-        try { Console.WriteLine("icones gerados em " + dir); } catch { }
+        try { Console.WriteLine("icons written to " + dir); } catch { }
     }
 
     static void Main(string[] args)
     {
-        // per-monitor v2: metricas e hook no mesmo espaco fisico, mesmo apos trocar
-        // de monitor ou de escala. Sem isso, GetSystemMetrics pode responder no
-        // espaco virtual (DPI escalado) enquanto o hook entrega pixels fisicos.
+        // per-monitor v2: metrics and hook in the same physical space, even after
+        // switching monitor or scale. Without it, GetSystemMetrics may answer in
+        // the virtual (DPI-scaled) space while the hook delivers physical pixels.
         try { if (!SetProcessDpiAwarenessContext(new IntPtr(-4))) SetProcessDPIAware(); }
         catch { try { SetProcessDPIAware(); } catch { } }
         try { Console.OutputEncoding = Encoding.UTF8; } catch { }
@@ -720,7 +720,7 @@ static class Ghostbuster
 
             DefaultConfig(false);
             core = new FilterCore(new FilterConfig());
-            ppData = OpenPtpForDecode();   // antes do LoadConfig: define o maximo do sensor
+            ppData = OpenPtpForDecode();   // before LoadConfig: sets the sensor max
             LoadConfig();
             UpdateScreenBounds();
             active = startActive;
@@ -737,7 +737,7 @@ static class Ghostbuster
 
             if (ppData == IntPtr.Zero) LogLine(Lang.WarnNoPreparsed);
 
-            // janela message-only
+            // message-only window
             string cls = "GhostbusterWnd";
             var wc = new WNDCLASSEX();
             wc.cbSize = (uint)Marshal.SizeOf(typeof(WNDCLASSEX));
@@ -782,7 +782,7 @@ static class Ghostbuster
 
             var pt = new Thread(PipeServer); pt.IsBackground = true; pt.Start();
 
-            // timer: status + deteccao de mudanca no config
+            // timer: status + config change detection
             double endAt = duration > 0 ? duration * 1000.0 : 0;
             DateTime lastCfg = File.GetLastWriteTimeUtc(ConfigPath);
             double lastStatus = 0;
@@ -792,12 +792,12 @@ static class Ghostbuster
                 try
                 {
                     double n = Now();
-                    // iniciou no logon antes do touchpad aparecer? tenta de novo por ~30 s
+                    // started at logon before the touchpad appeared? retry for ~30 s
                     if (ppData == IntPtr.Zero && ptpRetry < 30)
                     {
                         ptpRetry++;
                         ppData = OpenPtpForDecode();
-                        if (ppData != IntPtr.Zero) { LogLine("ptp: preparsed ok (tentativa " + ptpRetry + ")"); LoadConfig(); }
+                        if (ppData != IntPtr.Zero) { LogLine("ptp: preparsed ok (attempt " + ptpRetry + ")"); LoadConfig(); }
                     }
                     if (n - lastStatus > 2000) { lastStatus = n; UpdateScreenBounds(); WriteStatus(); UpdateTray(); }
                     var cur = File.GetLastWriteTimeUtc(ConfigPath);

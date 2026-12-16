@@ -56,7 +56,7 @@ foreach ($line in [System.IO.File]::ReadLines($Path)) {
     if ($line.Contains('"src":"hid"')) { $hid++ }
 }
 
-# ---- segmenta por fase ----
+# ---- segment by phase ----
 function PhaseOf([double]$t) {
     $cur = 'pre'
     foreach ($p in $phases) { if ($t -ge $p.t) { $cur = $p.name } else { break } }
@@ -89,7 +89,7 @@ foreach ($p in $phases) {
 }
 W ""
 
-# ---- estatistica de movimento por fase ----
+# ---- movement stats per phase ----
 W "## Movimento por fase (WM_MOUSEMOVE)"
 W ""
 W "| fase | n | \|dx\| p50 | p95 | p99 | max | dist p95 | dist max | vel max (un/ms) | saltos>500 | >2000 |"
@@ -115,7 +115,7 @@ foreach ($p in $phases) {
 }
 W ""
 
-# ---- cliques ----
+# ---- clicks ----
 W "## Botoes (LL)"
 W ""
 $clicks = @($ll | Where-Object { $_.msg -in @(0x201, 0x204, 0x207) })

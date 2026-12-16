@@ -3,8 +3,8 @@ using System.IO;
 using System.IO.Pipes;
 using System.Text;
 
-// ghostbuster-status: cliente de controle do Ghostbuster (o daemon e winexe, sem console).
-// Uso: ghostbuster-status [status|active|observe|bypass|reload|quit]
+// ghostbuster-status: control client for Ghostbuster (the daemon is a winexe, no console).
+// Usage: ghostbuster-status [status|active|observe|bypass|reload|quit]
 static class GhostbusterStatus
 {
     const string PipeName = "ghostbuster-ctl";
@@ -13,7 +13,7 @@ static class GhostbusterStatus
     {
         try
         {
-            // o exe fica em ...\Ghostbuster\bin\ -> config na pasta de cima
+            // the exe lives in ...\Ghostbuster\bin\ -> config is one folder up
             string dir = AppDomain.CurrentDomain.BaseDirectory;
             return Path.GetFullPath(Path.Combine(dir, "..", "config.json"));
         }

@@ -7,8 +7,8 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
 
-// tp-sniffer: captura eventos de ponteiro (WH_MOUSE_LL) + Raw Input (mouse e HID)
-// com timestamp QPC. Hot path sem alocacao/I-O: ring buffer pre-alocado.
+// tp-sniffer: captures pointer events (WH_MOUSE_LL) + Raw Input (mouse and HID)
+// with a QPC timestamp. No allocation/I-O on the hot path: preallocated ring buffer.
 sealed class TpSniffer
 {
     // ---------------- Win32 ----------------
@@ -154,7 +154,7 @@ sealed class TpSniffer
                 if (got != 0xFFFFFFFF)
                 {
                     var hdr = (RAWINPUTHEADER)Marshal.PtrToStructure(buf, typeof(RAWINPUTHEADER));
-                    int hdrOff = Marshal.SizeOf(typeof(RAWINPUTHEADER)); // 24 no x64 (nao 16!)
+                    int hdrOff = Marshal.SizeOf(typeof(RAWINPUTHEADER)); // 24 on x64 (not 16!)
                     if (hdr.dwType == 0) // RIM_TYPEMOUSE
                     {
                         var m = (RAWMOUSE)Marshal.PtrToStructure(new IntPtr(buf.ToInt64() + hdrOff), typeof(RAWMOUSE));
@@ -265,7 +265,7 @@ sealed class TpSniffer
 
         var wt = new Thread(() => Writer(outPath)); wt.IsBackground = true; wt.Start();
 
-        // classe + janela message-only
+        // class + message-only window
         string cls = "TpSnifferWnd_" + Guid.NewGuid().ToString("N");
         var wc = new WNDCLASSEX();
         wc.cbSize = (uint)Marshal.SizeOf(typeof(WNDCLASSEX));

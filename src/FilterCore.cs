@@ -1,22 +1,22 @@
 using System;
 
-// Nucleo puro do filtro: sem Win32, sem alocacao, testavel offline.
-// Unidades de tempo em milissegundos (double), posicoes do ponteiro em pixels fisicos.
+// Pure filter core: no Win32, no allocation, testable offline.
+// Time units are milliseconds (double); pointer positions are physical pixels.
 public class FilterConfig
 {
     public bool Enabled = true;
-    public double MaxVelocityPxPerMs = 60.0;   // p99 humano medido = 21; ruido = 260-515
-    public double MinDropPx = 120.0;           // durante anomalia so descarta picos visiveis
-    public double SensorJumpUnits = 300.0;     // salto minimo para uma ENTRADA NO TRILHO ser anomalia
-    public double SensorHardJumpUnits = 1500.0; // salto impossivel mesmo fora do trilho (~5,5 m/s)
-    public int ScreenL, ScreenT, ScreenR, ScreenB;   // 0,0,0,0 = sem verificacao de tela
-    public int ScreenMarginPx = 48;                  // tolerancia para overshoot de borda
-    public double PtpActiveWindowMs = 40.0;    // "dedo no touchpad" = relatorio HID recente
-    public double AnomalyHoldMs = 60.0;        // janela de supressao apos anomalia
-    public double MaxJumpPx = 500.0;           // salto grande mesmo com velocidade "baixa"
-    public double MaxJumpWindowMs = 50.0;      // ...se ocorrer dentro desta janela
+    public double MaxVelocityPxPerMs = 60.0;   // measured human p99 = 21; noise = 260-515
+    public double MinDropPx = 120.0;           // during an anomaly, only drop visible peaks
+    public double SensorJumpUnits = 300.0;     // min jump for a RAIL ENTRY to be an anomaly
+    public double SensorHardJumpUnits = 1500.0; // impossible jump even off the rail (~5.5 m/s)
+    public int ScreenL, ScreenT, ScreenR, ScreenB;   // 0,0,0,0 = no screen check
+    public int ScreenMarginPx = 48;                  // tolerance for edge overshoot
+    public double PtpActiveWindowMs = 40.0;    // "finger on the touchpad" = recent HID report
+    public double AnomalyHoldMs = 60.0;        // suppression window after an anomaly
+    public double MaxJumpPx = 500.0;           // big jump even at "low" velocity
+    public double MaxJumpWindowMs = 50.0;      // ...if it happens within this window
     public bool BlockClicksDuringAnomaly = true;
-    public double ClickBlockMs = 30.0;         // so bloqueia clique logo apos a anomalia
+    public double ClickBlockMs = 30.0;         // only block a click right after the anomaly
     public int SensorMaxX = 3235;
     public int SensorMaxY = 2346;
 }
@@ -30,7 +30,7 @@ public class FilterCore
 {
     public const int R_OK = 0, R_FIRST = 1, R_PTP_IDLE = 2, R_VELOCITY = 3, R_ANOMALY = 4, R_BYPASS = 5, R_JUMP = 6, R_CLICK = 7, R_OFFSCREEN = 10;
 
-    const int NC = 16;   // slots de contato rastreados (ContactID & 15)
+    const int NC = 16;   // tracked contact slots (ContactID & 15)
 
     public FilterConfig Cfg;
     public long Total, Dropped, Anomalies, DroppedClicks, PtpSamples, PtpJumpFlags, PtpSatEnters;
@@ -48,9 +48,9 @@ public class FilterCore
 
     public bool PtpActive(double t) { return (t - lastHidT) <= Cfg.PtpActiveWindowMs; }
 
-    // Retorna true se a amostra do sensor foi classificada como anomalia.
-    // O rastreamento e por ContactID: com dois dedos o firmware alterna relatorios
-    // entre contatos, e comparar posicoes de contatos diferentes inventa saltos.
+    // Returns true if the sensor sample was classified as an anomaly.
+    // Tracking is per ContactID: with two fingers the firmware alternates reports
+    // between contacts, and comparing positions of different contacts invents jumps.
     public bool OnPtp(PtpSample s)
     {
         PtpSamples++;
@@ -64,10 +64,10 @@ public class FilterCore
             d = Math.Sqrt(dx * dx + dy * dy);
         }
 
-        // Entrada no trilho (sensor saturando na borda logica) so e anomalia se veio
-        // com um salto: um dedo que encosta na borda fisica entra no trilho suavemente.
+        // Rail entry (sensor saturating at the logical edge) is only an anomaly if it
+        // came with a jump: a finger reaching the physical edge enters the rail smoothly.
         if (sat && !hsat[i] && d > Cfg.SensorJumpUnits) { anomaly = true; PtpSatEnters++; }
-        // Salto impossivel para qualquer dedo, em qualquer lugar da superficie.
+        // Impossible jump for any finger, anywhere on the surface.
         else if (d > Cfg.SensorHardJumpUnits) { anomaly = true; PtpJumpFlags++; }
 
         hsat[i] = sat;
@@ -78,7 +78,7 @@ public class FilterCore
         return anomaly;
     }
 
-    // Retorna true = deixar passar; false = bloquear (return 1 no hook).
+    // Returns true = let it through; false = block (return 1 in the hook).
     public bool OnMouseMove(double t, int x, int y)
     {
         Total++;
@@ -91,9 +91,9 @@ public class FilterCore
         double v = d / dt;
         LastDist = d; LastDt = dt;
 
-        if (!PtpActive(t)) { Track(x, y, t); LastReason = R_PTP_IDLE; return true; } // mouse externo intacto
-        // Alvo fora do retangulo do monitor: nenhum dedo pode pedir isso, e o Windows
-        // aplica mesmo assim (o cursor voa para o canto). Vale em qualquer dt.
+        if (!PtpActive(t)) { Track(x, y, t); LastReason = R_PTP_IDLE; return true; } // external mouse untouched
+        // Target outside the monitor rectangle: no finger can ask for that, and Windows
+        // applies it anyway (the cursor flies to a corner). Applies at any dt.
         if (Cfg.ScreenR > Cfg.ScreenL && (x < Cfg.ScreenL - Cfg.ScreenMarginPx || x > Cfg.ScreenR + Cfg.ScreenMarginPx || y < Cfg.ScreenT - Cfg.ScreenMarginPx || y > Cfg.ScreenB + Cfg.ScreenMarginPx))
         { Drop(); LastReason = R_OFFSCREEN; return false; }
         if (v > Cfg.MaxVelocityPxPerMs) { Drop(); LastReason = R_VELOCITY; return false; }
@@ -115,8 +115,8 @@ public class FilterCore
 
     void Track(int x, int y, double t) { lastX = x; lastY = y; lastT = t; hasLast = true; }
 
-    // Fator de escala dos limites de PIXEL para a resolucao da tela.
-    // Calibrado em 1920x1080 (diagonal 2202.9) -> 1.0; 4K -> 2.0; limitado a [0.5, 4].
+    // Pixel-threshold scale factor for the screen resolution.
+    // Calibrated at 1920x1080 (diagonal 2202.9) -> 1.0; 4K -> 2.0; clamped to [0.5, 4].
     public static double ScaleForScreen(int w, int h)
     {
         if (w <= 0 || h <= 0) return 1.0;

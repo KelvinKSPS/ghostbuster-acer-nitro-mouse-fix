@@ -1,8 +1,20 @@
-# Ghostbuster
+<p align="center"><img src="assets/icons/icon-active-256.png" width="120" alt="Icone do Ghostbuster"></p>
 
-**Só Windows 10/11** · Licença MIT · Código aberto
+<h1 align="center">Ghostbuster</h1>
 
-Filtro em **modo usuário** para "toques fantasmas" (*phantom touches*, "crazy touch"):
+<p align="center">
+  <b>Toques fantasmas? Aqui nao.</b><br>
+  Filtro em modo usuario para touchpads de precisao do Windows que teleportam, congelam ou voam para um canto da tela.
+</p>
+
+<p align="center">
+  <img alt="Plataforma: Windows 10/11" src="https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6">
+  <img alt="Licenca: MIT" src="https://img.shields.io/badge/license-MIT-green">
+  <img alt="Testes: 112 passando" src="https://img.shields.io/badge/tests-112%20passing-brightgreen">
+  <img alt=".NET Framework 4.8" src="https://img.shields.io/badge/.NET%20Framework-4.8-512BD4">
+</p>
+
+**Só Windows 10/11.** Filtro em **modo usuário** para "toques fantasmas" (*phantom touches*, "crazy touch"):
 o cursor teleportando, voando para um canto da tela ou congelando por um instante
 sem o dedo ter mudado de lugar. Sem driver de kernel, sem `testsigning`, sem nada que
 anti-cheat não goste.

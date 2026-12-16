@@ -1,16 +1,17 @@
-# Registra o Ghostbuster no logon com privilegio maximo (sem prompt de UAC).
-# Execute: powershell -ExecutionPolicy Bypass -File .\install-autostart.ps1
+# Registers Ghostbuster at logon with maximum privileges (scheduled task, no UAC prompt).
+# Must be run from an elevated PowerShell: powershell -ExecutionPolicy Bypass -File .\install-autostart.ps1
+# Without admin rights, use install-startup.ps1 instead (Startup folder shortcut).
 $ErrorActionPreference = 'Stop'
 $exe = Join-Path $PSScriptRoot 'bin\ghostbuster.exe'
-if (-not (Test-Path $exe)) { throw "executavel nao encontrado: $exe (compile antes)" }
+if (-not (Test-Path $exe)) { throw "executable not found: $exe (build it first)" }
 
 $task = 'Ghostbuster'
-# a tarefa pode nao existir: o erro do delete e esperado e nao deve abortar
+# the task may not exist: the delete error is expected and must not abort
 $ErrorActionPreference = 'Continue'
 & schtasks /Delete /TN $task /F 2>$null | Out-Null
 $ErrorActionPreference = 'Stop'
 & schtasks /Create /TN $task /SC ONLOGON /RL HIGHEST /F /DELAY 0000:15 /TR "`"$exe`" --active"
-if ($LASTEXITCODE -ne 0) { throw "schtasks falhou (exit $LASTEXITCODE)" }
+if ($LASTEXITCODE -ne 0) { throw "schtasks failed (exit $LASTEXITCODE) - run this script as administrator" }
 
-Write-Host "Tarefa '$task' criada: inicia em 15 s apos o logon, em modo ATIVO." -ForegroundColor Green
+Write-Host "Task '$task' created: starts 15 s after logon, in ACTIVE mode." -ForegroundColor Green
 & schtasks /Query /TN $task /FO LIST | Select-String 'TaskName|Status|Run As User|Schedule Type'

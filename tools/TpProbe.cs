@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Text;
 
-// Probe: enumera Raw Input, resolve caminhos HID via SetupAPI, abre a colecao
-// Precision Touchpad e imprime caps / value caps. Sem dependencias externas.
+// Probe: enumerates Raw Input, resolves HID paths via SetupAPI, opens the
+// Precision Touchpad collection and prints caps / value caps. No external dependencies.
 static class TpProbe
 {
     // ---------- Raw Input ----------
@@ -200,7 +200,7 @@ static class TpProbe
 
     static void ProbeHandle(string path)
     {
-        // 1) tenta somente-leitura exclusiva liberada (share read|write)
+        // 1) try read-only, exclusive released (share read|write)
         IntPtr h = CreateFileW(path, 0x80000000 /*GENERIC_READ*/, 3 /*FILE_SHARE_READ|WRITE*/, IntPtr.Zero, 3 /*OPEN_EXISTING*/, 0, IntPtr.Zero);
         int err = Marshal.GetLastWin32Error();
         Console.WriteLine("     Open(GENERIC_READ, share=RW): " + (h == INVALID ? "FAIL err=" + err + " " + new System.ComponentModel.Win32Exception(err).Message : "OK"));

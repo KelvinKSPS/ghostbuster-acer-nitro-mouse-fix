@@ -3,9 +3,9 @@ using System.Globalization;
 using System.IO;
 using System.Text.RegularExpressions;
 
-// Textos de interface em portugues e ingles.
-// Os tokens do log (ok/velocity/jump/...) permanecem em ingles sempre, para serem
-// legiveis por maquina; so as frases sao traduzidas.
+// UI strings in Portuguese and English.
+// Log tokens (ok/velocity/jump/...) always stay in English so they remain
+// machine-readable; only prose is translated.
 public static class Lang
 {
     public static string Code = "pt";
@@ -39,7 +39,7 @@ public static class Lang
     public static string ModeActive { get { return En ? "ACTIVE" : "ATIVO"; } }
     public static string ModeObserve { get { return En ? "OBSERVE" : "OBSERVAÇÃO"; } }
     public static string Mode(bool active) { return active ? ModeActive : ModeObserve; }
-    // versao ASCII para o log (arquivo UTF-8 sem BOM, lido por varias ferramentas)
+    // ASCII version for the log (UTF-8 without BOM, read by several tools)
     public static string ModeLog(bool active) { return En ? (active ? "ACTIVE" : "OBSERVE") : (active ? "ATIVO" : "OBSERVACAO"); }
 
     // ---- bandeja ----

@@ -2,9 +2,9 @@ using System;
 using System.Runtime.InteropServices;
 using System.Threading;
 
-// Sonda: descobre em qual espaco de coordenadas o hook de mouse entrega posicoes
-// sob cada modo de DPI awareness. Move o cursor para o canto inferior direito e
-// compara: metricas da tela x GetCursorPos x coordenadas vistas pelo hook.
+// Probe: finds out in which coordinate space the mouse hook delivers positions
+// under each DPI awareness mode. Moves the cursor to the bottom-right corner and
+// compares: screen metrics vs GetCursorPos vs the coordinates seen by the hook.
 static class DpiProbe
 {
     delegate IntPtr HookProc(int nCode, IntPtr wParam, IntPtr lParam);

@@ -1,16 +1,34 @@
-<p align="center"><img src="assets/icons/icon-active-256.png" width="110" alt="Ghostbuster icon"></p>
+<p align="center"><img src="assets/icons/icon-active-256.png" width="120" alt="Ghostbuster icon"></p>
 
-# Ghostbuster
+<h1 align="center">Ghostbuster</h1>
 
-**Windows 10/11 only** · MIT License · Open source
+<p align="center">
+  <b>Phantom touches? Not on my watch.</b><br>
+  A user-mode cursor filter for Windows Precision Touchpads that teleport, freeze or fly to a screen corner.
+</p>
 
-A **user-mode** filter for "phantom touches" (a.k.a. "crazy touch"): the cursor
-teleporting, flying to a screen corner or freezing for a moment while your finger
-barely moved. No kernel driver, no `testsigning`, nothing for anti-cheat to dislike.
+<p align="center">
+  <img alt="Platform: Windows 10/11" src="https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6">
+  <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-green">
+  <img alt="Tests: 112 passing" src="https://img.shields.io/badge/tests-112%20passing-brightgreen">
+  <img alt=".NET Framework 4.8" src="https://img.shields.io/badge/.NET%20Framework-4.8-512BD4">
+</p>
 
-I built it for an Acer Nitro 5 (AN515-46) whose ELAN touchpad saturates in bursts,
-but the detection is generic: it works with any Windows Precision Touchpad (PTP).
-It only runs on Windows - the filter hooks Win32 mouse input and reads HID reports.
+**Windows 10/11 only.** No kernel driver, no `testsigning`, nothing for anti-cheat to dislike.
+
+I built it for an Acer Nitro 5 (AN515-46) whose ELAN touchpad saturates in bursts, but the
+detection is generic: it works with any Windows Precision Touchpad (PTP).
+
+## Features
+
+- **No kernel driver** - a user-mode mouse hook plus HID decoding, nothing installed in the system.
+- **Never touches an external mouse** - it only acts while the internal touchpad is active.
+- **Resolution independent** - pixel thresholds scale with the screen diagonal, the screen
+  rectangle is read at runtime, and the sensor range comes from the HID descriptor.
+- **Anti-cheat friendly** - no driver, no patching, no injected input.
+- **Bilingual UI** - English and Portuguese, chosen automatically or via config.
+- **Tray icon with live counters**, global hotkey, CLI control and a hot-reloaded config file.
+- **Tested** - 112 offline checks plus a replay of a real capture.
 
 ## The bug it was built for
 
@@ -51,6 +69,13 @@ only blocked if:
   (`sensorSrc=hid` in the log), not hardcoded. The device is found as *any* PTP
   digitizer collection (`UsagePage 0x0D / Usage 0x05`), not by a fixed device path.
   You can override with `sensorMaxX` / `sensorMaxY` in the config.
+
+## Download
+
+Grab `ghostbuster.exe` and `ghostbuster-status.exe` from the
+[latest release](https://github.com/KelvinKSPS/ghostbuster-acer-nitro-mouse-fix/releases),
+put them in a folder (e.g. `C:\Tools\Ghostbuster\bin\`) together with `config.json`,
+and run `ghostbuster.exe --active`.
 
 ## Build
 
@@ -108,7 +133,13 @@ cd C:\Tools\Ghostbuster
 ## Autostart at logon (optional)
 
 ```powershell
+# no admin needed (Startup folder shortcut):
+powershell -ExecutionPolicy Bypass -File .\install-startup.ps1
+
+# maximum privileges (run as administrator, scheduled task):
 powershell -ExecutionPolicy Bypass -File .\install-autostart.ps1
+
+# remove either one:
 powershell -ExecutionPolicy Bypass -File .\uninstall-autostart.ps1
 ```
 
@@ -154,3 +185,7 @@ nothing is ever behind a paywall.
 | `replay.jsonl` | real capture used by the replay (2909 HID reports) |
 | `docs\device_info.json` | hardware/driver facts of the original machine |
 | `tools\` | diagnostic tools from the investigation (sniffer, probe, decoder) |
+
+## License
+
+[MIT](LICENSE) - use it, fork it, ship it, just keep the notice.

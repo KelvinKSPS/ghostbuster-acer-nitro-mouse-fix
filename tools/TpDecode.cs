@@ -6,8 +6,8 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.RegularExpressions;
 
-// tp-decode: decodifica os relatorios HID brutos do PTP (hex no JSONL) usando as
-// capacidades reais do driver, e cruza com os eventos de ponteiro (WH_MOUSE_LL).
+// tp-decode: decodes raw PTP HID reports (hex in JSONL) using the real driver
+// capabilities, and correlates them with pointer events (WH_MOUSE_LL).
 static class TpDecode
 {
     // ---- HID ----
@@ -155,7 +155,7 @@ static class TpDecode
             Console.WriteLine(string.Format("tip=true {0}  tip=false {1}  cc>1 {2}", tipT, tipF, ccGt1));
         }
 
-        // --- saltos no espaco do sensor (HID), por ContactID ---
+        // --- jumps in sensor space (HID), per ContactID ---
         var byCid = new Dictionary<int, List<HidEv>>();
         foreach (var e in hids)
         {
@@ -181,7 +181,7 @@ static class TpDecode
         for (int i = 0; i < Math.Min(25, jumps.Count); i++) Console.WriteLine("  " + jumps[i]);
         Console.WriteLine("total saltos>300 no sensor: " + jumps.Count);
 
-        // --- saltos no ponteiro e o HID mais proximo ---
+        // --- pointer jumps and the nearest HID ---
         Console.WriteLine();
         Console.WriteLine("=== SALTOS DO PONTEIRO (>150) COM RELATORIO HID MAIS PROXIMO ===");
         var moves = movs.FindAll(m => m.msg == 512);
@@ -200,7 +200,7 @@ static class TpDecode
             if (++shown > 20) break;
         }
 
-        // --- resumo por fase ---
+        // --- summary per phase ---
         Console.WriteLine();
         Console.WriteLine("=== RESUMO POR FASE ===");
         for (int p = 0; p < phases.Count; p++)
