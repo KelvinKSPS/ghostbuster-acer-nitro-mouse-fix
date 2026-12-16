@@ -145,9 +145,9 @@ invariantes e determinismo, i18n, o gerador de ícone e o replay de uma captura 
 ❤️ Se o Ghostbuster resolveu seus toques fantasmas, uma estrela no repositório já
 ajuda muito - e compartilhar com quem tem o mesmo problema ajuda mais.
 
-O projeto é gratuito e vai continuar gratuito. Contribuições voluntárias serão
-possíveis pelo GitHub Sponsors quando estiver habilitado - sem obrigação e sem nada
-atrás de paywall.
+O projeto é gratuito e vai continuar gratuito. Se quiser contribuir, dá para
+[patrocinar o projeto pelo GitHub](https://github.com/sponsors/KelvinKSPS) - sem
+obrigação e sem nada atrás de paywall.
 
 ## Arquivos
 

@@ -166,9 +166,9 @@ blocking **0.7%** of the events. Exit code 1 on any failure.
 ❤️ If Ghostbuster fixed your phantom touches, a star on the repository already
 helps a lot - and sharing it with someone who has the same problem helps more.
 
-This project is free and will stay free. Voluntary contributions are welcome and
-will be possible through GitHub Sponsors once it is enabled - no obligation, and
-nothing is ever behind a paywall.
+This project is free and will stay free. If you want to chip in, you can
+[sponsor the project on GitHub](https://github.com/sponsors/KelvinKSPS) - no
+obligation, and nothing is ever behind a paywall.
 
 ## Files
 
