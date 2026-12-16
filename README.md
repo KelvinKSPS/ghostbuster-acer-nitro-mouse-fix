@@ -14,6 +14,14 @@
   <img alt=".NET Framework 4.8" src="https://img.shields.io/badge/.NET%20Framework-4.8-512BD4">
 </p>
 
+<p align="center">
+  <a href="https://github.com/KelvinKSPS/ghostbuster-acer-nitro-mouse-fix/releases/latest"><b>⬇ Download the latest release</b></a>
+</p>
+
+![Before/after: cursor trail without and with Ghostbuster](assets/demo.gif)
+
+<p align="center"><i>Simulated from a real capture (replay.jsonl): left, the cursor the device produced; right, what Ghostbuster allowed.</i></p>
+
 **Windows 10/11 only.** No kernel driver, no `testsigning`, nothing for anti-cheat to dislike.
 
 I built it for an Acer Nitro 5 (AN515-46) whose ELAN touchpad saturates in bursts, but the
@@ -25,7 +33,7 @@ detection is generic: it works with any Windows Precision Touchpad (PTP).
 - **Never touches an external mouse** - it only acts while the internal touchpad is active.
 - **Resolution independent** - pixel thresholds scale with the screen diagonal, the screen
   rectangle is read at runtime, and the sensor range comes from the HID descriptor.
-- **Anti-cheat friendly** - no driver, no patching, no injected input.
+- **No injected input** - it only lets a move through or drops it; nothing is synthesized.
 - **Bilingual UI** - English and Portuguese, chosen automatically or via config.
 - **Tray icon with live counters**, global hotkey, CLI control and a hot-reloaded config file.
 - **Tested** - 112 offline checks plus a replay of a real capture.
