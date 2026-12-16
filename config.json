@@ -1,0 +1,19 @@
+﻿{
+  "enabled": true,
+  "maxVelocityPxPerMs": 60,
+  "minDropPx": 120,
+  "sensorJumpUnits": 300,
+  "sensorHardJumpUnits": 1500,
+  "ptpActiveWindowMs": 40,
+  "anomalyHoldMs": 60,
+  "maxJumpPx": 500,
+  "maxJumpWindowMs": 50,
+  "blockClicksDuringAnomaly": true,
+  "clickBlockMs": 30,
+  "screenMarginPx": 48,
+  "sensorMaxX": 0,
+  "sensorMaxY": 0,
+  "scaleThresholdsToScreen": true,
+  "mode": "active",
+  "language": "auto"
+}

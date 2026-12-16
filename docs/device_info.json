@@ -1,0 +1,117 @@
+﻿{
+    "generated":  "2026-12-12T21:53:59.5856284-03:00",
+    "machine":  {
+                    "model":  "Acer Nitro AN515-46",
+                    "board":  "Jimny_RBH V1.19",
+                    "bios":  "V1.19",
+                    "cpu":  "AMD Ryzen 7 6800H",
+                    "os_build":  "26300"
+                },
+    "touchpad":  {
+                     "vendor":  "ELAN",
+                     "acpi_id":  "ELAN050A",
+                     "hid_vid":  "0x04F3",
+                     "hid_pid":  "0x3158",
+                     "transport":  "I2C (AMD AMDI0010)",
+                     "driver":  "hidi2c.sys + mshidkmdf",
+                     "vendor_driver_installed":  false
+                 },
+    "ptp_caps":  {
+                     "report_id":  4,
+                     "input_report_len":  12,
+                     "x_logical":  "0..3235",
+                     "y_logical":  "0..2346",
+                     "contact_id_bits":  4,
+                     "scan_time_bits":  16,
+                     "contact_count_bits":  8,
+                     "feature_report_len":  257,
+                     "max_contacts":  null
+                 },
+    "devices":  [
+                    {
+                        "instance_id":  "ACPI\\ELAN050A\\1",
+                        "role":  "HID over I2C transport",
+                        "service":  "hidi2c",
+                        "upperfilters":  [
+                                             "mshidkmdf"
+                                         ],
+                        "driverprovider":  "Microsoft",
+                        "driverversion":  "10.0.26100.9818",
+                        "hardwareids":  [
+                                            "ACPI\\VEN_ELAN\u0026DEV_050A",
+                                            "ACPI\\ELAN050A",
+                                            "*ELAN050A"
+                                        ],
+                        "parent":  "ACPI\\AMDI0010\\3"
+                    },
+                    {
+                        "instance_id":  "HID\\ELAN050A\u0026COL01\\4\u00263B5CE2E5\u00260\u00260000",
+                        "role":  "mouse collection (UP 0x01/0x02)",
+                        "driverprovider":  "Microsoft",
+                        "driverversion":  "10.0.26100.10068",
+                        "hardwareids":  [
+                                            "HID\\VEN_ELAN\u0026DEV_050A\u0026Col01",
+                                            "HID\\ELAN050A\u0026Col01",
+                                            "HID\\*ELAN050A\u0026Col01",
+                                            "HID\\VID_04F3\u0026UP:0001_U:0002",
+                                            "HID_DEVICE_SYSTEM_MOUSE",
+                                            "HID_DEVICE_UP:0001_U:0002",
+                                            "HID_DEVICE"
+                                        ],
+                        "parent":  "ACPI\\ELAN050A\\1"
+                    },
+                    {
+                        "instance_id":  "HID\\ELAN050A\u0026COL02\\4\u00263B5CE2E5\u00260\u00260001",
+                        "role":  "vendor collection (0xFF00/0x01, 1009-byte feature)",
+                        "driverprovider":  "Microsoft",
+                        "driverversion":  "10.0.26100.10068",
+                        "hardwareids":  [
+                                            "HID\\VEN_ELAN\u0026DEV_050A\u0026Col02",
+                                            "HID\\ELAN050A\u0026Col02",
+                                            "HID\\*ELAN050A\u0026Col02",
+                                            "HID\\VID_04F3\u0026UP:FF00_U:0001",
+                                            "HID_DEVICE_UP:FF00_U:0001",
+                                            "HID_DEVICE_UPR:FF00-FFFF",
+                                            "HID_DEVICE"
+                                        ],
+                        "parent":  "ACPI\\ELAN050A\\1"
+                    },
+                    {
+                        "instance_id":  "HID\\ELAN050A\u0026COL03\\4\u00263B5CE2E5\u00260\u00260002",
+                        "role":  "PTP digitizer (UP 0x0D/0x05)",
+                        "driverprovider":  "Microsoft",
+                        "driverversion":  "10.0.26100.10068",
+                        "hardwareids":  [
+                                            "HID\\VEN_ELAN\u0026DEV_050A\u0026Col03",
+                                            "HID\\ELAN050A\u0026Col03",
+                                            "HID\\*ELAN050A\u0026Col03",
+                                            "HID\\VID_04F3\u0026UP:000D_U:0005",
+                                            "HID_DEVICE_UP:000D_U:0005",
+                                            "HID_DEVICE"
+                                        ],
+                        "parent":  "ACPI\\ELAN050A\\1"
+                    },
+                    {
+                        "instance_id":  "HID\\ELAN050A\u0026COL04\\4\u00263B5CE2E5\u00260\u00260003",
+                        "role":  "MS Input Configuration (Device Mode)",
+                        "service":  "MTConfig",
+                        "driverprovider":  "Microsoft",
+                        "driverversion":  "10.0.26100.1150",
+                        "hardwareids":  [
+                                            "HID\\VEN_ELAN\u0026DEV_050A\u0026Col04",
+                                            "HID\\ELAN050A\u0026Col04",
+                                            "HID\\*ELAN050A\u0026Col04",
+                                            "HID\\VID_04F3\u0026UP:000D_U:000E",
+                                            "HID_DEVICE_UP:000D_U:000E",
+                                            "HID_DEVICE"
+                                        ],
+                        "parent":  "ACPI\\ELAN050A\\1"
+                    }
+                ],
+    "raw_input":  {
+                      "touchpad_mouse_device":  false,
+                      "touchpad_ptp_collection_visible":  true,
+                      "ptp_readable":  false,
+                      "ptp_open_error":  32
+                  }
+}

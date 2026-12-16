@@ -1,0 +1,17 @@
+# build artifacts
+bin/
+*.exe
+*.pdb
+
+# runtime artifacts
+ghostbuster.log
+status.json
+ghostbuster-*.ico
+*.log
+
+# editor / OS
+.vs/
+.idea/
+*.user
+Thumbs.db
+desktop.ini
