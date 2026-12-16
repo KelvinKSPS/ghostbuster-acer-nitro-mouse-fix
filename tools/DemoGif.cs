@@ -79,28 +79,38 @@ static class DemoGif
 
             if (first)
             {
-                rawX = x; rawY = y; fltX = x; fltY = y; prevX = x; prevY = y; first = false;
+                fltX = x; fltY = y; prevX = x; prevY = y; first = false;
                 core.OnMouseMove(t, x, y);
-                raw.Add(new Pt { T = t, X = (float)rawX, Y = (float)rawY });
-                flt.Add(new Pt { T = t, X = (float)fltX, Y = (float)fltY });
+                raw.Add(new Pt { T = t, X = x, Y = y });
+                flt.Add(new Pt { T = t, X = x, Y = y });
                 continue;
             }
-            double dx = x - prevX, dy = y - prevY;
             prevX = x; prevY = y;
-            double d = Math.Sqrt(dx * dx + dy * dy);
+            double d = Math.Sqrt((x - rawX) * (x - rawX) + (y - rawY) * (y - rawY));
             if (d > maxRawJump) { maxRawJump = d; maxRawJumpT = t; }
+            rawX = x; rawY = y;
+            raw.Add(new Pt { T = t, X = x, Y = y });
 
-            rawX += dx; rawY += dy;
-            raw.Add(new Pt { T = t, X = (float)rawX, Y = (float)rawY });
-
-            bool pass = core.OnMouseMove(t, (int)Math.Round(fltX + dx), (int)Math.Round(fltY + dy));
-            if (pass) { fltX += dx; fltY += dy; }
+            // o sistema propoe sempre a posicao absoluta do dedo; se o filtro
+            // bloqueia, o cursor fica onde estava e o proximo alvo continua absoluto
+            bool pass = core.OnMouseMove(t, x, y);
+            if (pass) { fltX = x; fltY = y; }
             else { fltBlocks++; blockTimes.Add(t); if (fltBlocksAt < 0 && fltBlocks > 0) fltBlocksAt = fltBlocks; }
             flt.Add(new Pt { T = t, X = (float)fltX, Y = (float)fltY });
         }
 
         if (w0 < 0) w0 = Math.Max(0, maxRawJumpT - 5000);
         if (w1 < 0) w1 = Math.Max(w0 + 1000, maxRawJumpT + 5000);
+
+        if (args.Length > 5 && args[5] == "debug")
+        {
+            for (double tt = w0; tt <= w1; tt += 1000)
+            {
+                Pt r = LastBefore(raw, tt), q = LastBefore(flt, tt);
+                Console.WriteLine(string.Format(CultureInfo.InvariantCulture,
+                    "t={0:F0} raw=({1:F0},{2:F0}) flt=({3:F0},{4:F0})", tt, r.X, r.Y, q.X, q.Y));
+            }
+        }
 
         int frames = (int)Math.Max(2, Math.Round((w1 - w0) / 1000.0 * fps));
         int delayCs = Math.Max(2, (int)Math.Round(100.0 / fps));
@@ -126,6 +136,14 @@ static class DemoGif
         SaveGif(bmps, delayCs, outPath);
         foreach (var b in bmps) b.Dispose();
         Console.WriteLine("gif: " + Path.GetFullPath(outPath) + "  " + new FileInfo(outPath).Length / 1024 + " KB");
+    }
+
+    static Pt LastBefore(List<Pt> pts, double t)
+    {
+        Pt last = new Pt(); bool has = false;
+        foreach (var p in pts) { if (p.T > t) break; last = p; has = true; }
+        if (!has && pts.Count > 0) last = pts[0];
+        return last;
     }
 
     static Bitmap RenderFrame(double tf, double w0, List<Pt> raw, List<Pt> flt, List<double> blockTimes)
@@ -221,6 +239,7 @@ static class DemoGif
             }
         }
         AddLoopExtension(path);
+        SetFrameDelays(path, delayCs);
     }
 
     // Inserts "loop forever" (NETSCAPE2.0) right after the global color table.
@@ -242,6 +261,26 @@ static class DemoGif
             Array.Copy(ext, 0, result, pos, ext.Length);
             Array.Copy(b, pos, result, pos + ext.Length, b.Length - pos);
             File.WriteAllBytes(path, result);
+        }
+        catch { }
+    }
+
+    // GDI+ does not always honor the FrameDelay parameter: rewrite the delay of
+    // every Graphic Control Extension so playback speed is deterministic.
+    static void SetFrameDelays(string path, int delayCs)
+    {
+        try
+        {
+            byte[] b = File.ReadAllBytes(path);
+            for (int i = 0; i + 5 < b.Length; i++)
+            {
+                if (b[i] == 0x21 && b[i + 1] == 0xF9 && b[i + 2] == 0x04)
+                {
+                    b[i + 4] = (byte)(delayCs & 0xFF);
+                    b[i + 5] = (byte)((delayCs >> 8) & 0xFF);
+                }
+            }
+            File.WriteAllBytes(path, b);
         }
         catch { }
     }

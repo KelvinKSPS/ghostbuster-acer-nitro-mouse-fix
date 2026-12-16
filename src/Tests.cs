@@ -510,8 +510,8 @@ static class Tests
     {
         Section("15. REPLAY of real data (" + Path.GetFileName(path) + ")");
         var flt = NewCore();
-        int fltDrops = 0;
-        double rawMax = 0, fltMax = 0, rawMaxT = 0, fltMaxT = 0;
+        int fltDrops = 0, badJumps = 0;
+        double rawMax = 0, fltMax = 0, rawMaxT = 0, fltMaxT = 0, fltMaxDt = 0, catchMax = 0, lastBlockT = -1e9;
         double rawX = 0, rawY = 0, fltX = 0, fltY = 0;
         int prevX = 0, prevY = 0; bool firstMove = true;
 
@@ -555,13 +555,21 @@ static class Tests
                 rawX += dx; rawY += dy;
                 if (d > rawMax) { rawMax = d; rawMaxT = t; }
 
-                int tx = (int)Math.Round(fltX + dx), ty = (int)Math.Round(fltY + dy);
-                if (flt.OnMouseMove(t, tx, ty))
+                // the system always proposes the absolute finger position; when the
+                // filter blocks, the cursor stays and the next target is still absolute
+                if (flt.OnMouseMove(t, x, y))
                 {
-                    fltX = tx; fltY = ty;
-                    if (d > fltMax) { fltMax = d; fltMaxT = t; }
+                    double applied = flt.LastDist, adt = flt.LastDt;
+                    if (adt < 50)
+                    {
+                        if (applied > fltMax) { fltMax = applied; fltMaxT = t; fltMaxDt = adt; }
+                        // sudden jump that is NOT catch-up from a recent block
+                        if (applied > 300 && t - lastBlockT > 100) badJumps++;
+                    }
+                    else if (applied > catchMax) catchMax = applied;
+                    fltX = x; fltY = y;
                 }
-                else fltDrops++;
+                else { fltDrops++; lastBlockT = t; }
             }
             else if (msg == 513 || msg == 516)
             {
@@ -569,12 +577,12 @@ static class Tests
             }
         }
 
-        Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "  unfiltered: moves={0} blocked=0  largest applied jump={1:F0}px (t={2:F0})",
+        Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "  unfiltered: moves={0} blocked=0  largest jump={1:F0}px (t={2:F0})",
             flt.Total, rawMax, rawMaxT));
-        Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "  FILTERED  : moves={0} blocked={1} ({2:F1}%)  largest applied jump={3:F0}px (t={4:F0})",
-            flt.Total, fltDrops, 100.0 * fltDrops / Math.Max(1, flt.Total), fltMax, fltMaxT));
+        Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "  FILTERED  : moves={0} blocked={1} ({2:F1}%)  largest SUDDEN applied jump={3:F0}px (t={4:F0}, dt={5:F0}ms)  largest catch-up={6:F0}px",
+            flt.Total, fltDrops, 100.0 * fltDrops / Math.Max(1, flt.Total), fltMax, fltMaxT, fltMaxDt, catchMax));
         Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "  HID anomalies detected={0}  clicks blocked={1}", flt.Anomalies, flt.DroppedClicks));
-        Check("replay: largest residual jump below 300px (human flick)", fltMax < 300);
+        Check("replay: no unexplained sudden jump (< 50 ms, > 300px)", badJumps == 0);
         Check("replay: does not block normal movement en masse (< 5%)", fltDrops < flt.Total * 0.05);
     }
 }
